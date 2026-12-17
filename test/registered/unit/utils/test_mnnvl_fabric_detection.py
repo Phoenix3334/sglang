@@ -40,7 +40,7 @@ class TestMnnvlFabricDetection(unittest.TestCase):
             self.addCleanup(patcher.stop)
 
     def test_joined_fabric_is_independent_of_device_name(self) -> None:
-        for name in ("CF-NG-GBZZ3-O-L", "NVIDIA GB200", "NVIDIA GB300"):
+        for name in ("OEM-DEVICE", "NVIDIA GPU A", "NVIDIA GPU B"):
             with (
                 self.subTest(name=name),
                 patch.object(torch.cuda, "get_device_name", return_value=name),
@@ -53,7 +53,7 @@ class TestMnnvlFabricDetection(unittest.TestCase):
             with (
                 self.subTest(state=state),
                 patch.object(
-                    torch.cuda, "get_device_name", return_value="NVIDIA GB300"
+                    torch.cuda, "get_device_name", return_value="NVIDIA GPU B"
                 ),
             ):
                 common.is_mnnvl_fabric_device.cache_clear()
@@ -132,7 +132,7 @@ class TestMnnvlFabricDetection(unittest.TestCase):
             patch.object(
                 common, "get_platform", return_value=SimpleNamespace(is_sm100=True)
             ),
-            patch.object(torch.cuda, "get_device_name", return_value="CF-NG-GBZZ3-O-L"),
+            patch.object(torch.cuda, "get_device_name", return_value="OEM-DEVICE"),
         ):
             self.assertTrue(
                 common.is_fi_a2a_supported(dcp_size=8, tp_size=8, pp_size=1, nnodes=2)
